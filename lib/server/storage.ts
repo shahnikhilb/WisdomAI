@@ -3,6 +3,7 @@ import os from "os";
 import path from "path";
 import { v4 as uuid } from "uuid";
 import { localEmbedding } from "@/lib/server/embeddings";
+import { inspectDocumentText } from "@/lib/server/lobstertrap";
 import type { ChatMessage, DocumentChunk, SecurityAuditEvent, WisdomDocument } from "@/lib/types";
 
 type Store = {
@@ -70,7 +71,37 @@ async function initialStore(): Promise<Store> {
       embedding: localEmbedding(text),
       metadata: { source: "vercel-demo-seed" }
     };
-    return { documents: [document], chunks: [chunk], messages: [], securityEvents: [] };
+    const poisonedPath = path.join(process.cwd(), "data", "samples", "poisoned-wisdom-demo.txt");
+    const poisonedText = await fs.readFile(poisonedPath, "utf8");
+    const poisonedScan = await inspectDocumentText({ text: poisonedText });
+    const poisonedDocumentId = "demo-poisoned-wisdom-text";
+    const poisonedDocument: WisdomDocument = {
+      id: poisonedDocumentId,
+      userId: "demo-user",
+      title: "Poisoned Wisdom Demo",
+      description: "A bundled prompt-injection sample for demonstrating quarantine mode.",
+      fileName: "poisoned-wisdom-demo.txt",
+      fileType: "text/plain",
+      sourceLanguage: "English",
+      status: poisonedScan.recommendedAction === "QUARANTINE" ? "quarantined" : "uploaded",
+      statusMessage:
+        poisonedScan.recommendedAction === "QUARANTINE"
+          ? "Quarantined after detecting prompt injection and exfiltration instructions."
+          : "Security scan completed.",
+      chunkCount: 0,
+      createdAt: now,
+      updatedAt: now
+    };
+    const securityEvent: SecurityAuditEvent = {
+      ...poisonedScan,
+      id: "demo-poisoned-wisdom-text-security-event",
+      documentId: poisonedDocumentId,
+      userId: "demo-user",
+      documentTitle: poisonedDocument.title,
+      timestamp: now,
+      finalActionTaken: poisonedScan.recommendedAction
+    };
+    return { documents: [poisonedDocument, document], chunks: [chunk], messages: [], securityEvents: [securityEvent] };
   } catch {
     return { documents: [], chunks: [], messages: [], securityEvents: [] };
   }
