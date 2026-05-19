@@ -112,6 +112,8 @@ When `BACKEND_API_URL` is set, Vercel rewrites `/api/*` requests to the Google C
 
 Note: the current MVP uses local JSON/file storage for uploads, chunks, and vectors. That is perfect for local demos, but Cloud Run and Vercel serverless storage are not durable by default. For production cloud upload/RAG, connect hosted PostgreSQL + pgvector and Google Cloud Storage.
 
+For Vercel demo mode, leave `LOCAL_STORAGE_PATH` empty. The app automatically uses writable `/tmp/wisdomai-data` instead of read-only `/var/task/data`.
+
 ## Demo Mode
 
 The app runs without Google or Gemini credentials when `DEMO_MODE=true`.

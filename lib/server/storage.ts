@@ -1,6 +1,8 @@
 import { promises as fs } from "fs";
+import os from "os";
 import path from "path";
 import { v4 as uuid } from "uuid";
+import { localEmbedding } from "@/lib/server/embeddings";
 import type { ChatMessage, DocumentChunk, SecurityAuditEvent, WisdomDocument } from "@/lib/types";
 
 type Store = {
@@ -10,15 +12,67 @@ type Store = {
   securityEvents: SecurityAuditEvent[];
 };
 
-const dataDir = path.join(process.cwd(), "data");
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.K_SERVICE);
+const configuredStoragePath = process.env.LOCAL_STORAGE_PATH?.trim();
+const dataDir = resolveDataDir();
 const storePath = path.join(dataDir, "store.json");
+
+function resolveDataDir() {
+  if (isServerless) {
+    return configuredStoragePath && path.isAbsolute(configuredStoragePath)
+      ? configuredStoragePath
+      : path.join(os.tmpdir(), "wisdomai-data");
+  }
+
+  return configuredStoragePath ? path.resolve(configuredStoragePath) : path.join(process.cwd(), "data");
+}
 
 async function ensureStore() {
   await fs.mkdir(dataDir, { recursive: true });
   try {
     await fs.access(storePath);
   } catch {
-    await fs.writeFile(storePath, JSON.stringify({ documents: [], chunks: [], messages: [], securityEvents: [] }, null, 2));
+    await fs.writeFile(storePath, JSON.stringify(await initialStore(), null, 2));
+  }
+}
+
+async function initialStore(): Promise<Store> {
+  if (!isServerless) {
+    return { documents: [], chunks: [], messages: [], securityEvents: [] };
+  }
+
+  try {
+    const samplePath = path.join(process.cwd(), "data", "samples", "wisdom-demo.txt");
+    const text = await fs.readFile(samplePath, "utf8");
+    const now = new Date().toISOString();
+    const documentId = "demo-wisdom-text";
+    const chunkId = "demo-wisdom-text-chunk-1";
+    const document: WisdomDocument = {
+      id: documentId,
+      userId: "demo-user",
+      title: "WisdomAI Demo Wisdom Text",
+      description: "A bundled sample text for Vercel demo mode.",
+      fileName: "wisdom-demo.txt",
+      fileType: "text/plain",
+      sourceLanguage: "English",
+      status: "ready",
+      statusMessage: "Ready to ask questions. Demo storage is using writable /tmp on this cloud runtime.",
+      chunkCount: 1,
+      createdAt: now,
+      updatedAt: now
+    };
+    const chunk: DocumentChunk = {
+      id: chunkId,
+      documentId,
+      chunkText: text,
+      chunkIndex: 0,
+      pageNumber: 1,
+      embedding: localEmbedding(text),
+      metadata: { source: "vercel-demo-seed" }
+    };
+    return { documents: [document], chunks: [chunk], messages: [], securityEvents: [] };
+  } catch {
+    return { documents: [], chunks: [], messages: [], securityEvents: [] };
   }
 }
 
