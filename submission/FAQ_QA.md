@@ -1,4 +1,4 @@
-FAQ  Q&A 
+# Judge Q&A Prep
 
 ## What is the project?
 WisdomAI is a multilingual RAG app that turns uploaded wisdom texts into source-grounded AI companions.

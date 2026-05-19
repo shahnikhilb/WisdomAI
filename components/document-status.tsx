@@ -15,7 +15,7 @@ export function DocumentStatusPill({ status }: { status: DocumentStatus | string
         status !== "ready" && status !== "failed" && status !== "quarantined" && "bg-saffron/15 text-ink"
       )}
     >
-      <Icon size={14} className={status === "extracting" || status === "indexing" ? "animate-spin" : ""} />
+      <Icon size={14} className={status === "extracting" || status === "normalizing" || status === "indexing" ? "animate-spin" : ""} />
       {statusLabels[status] ?? status}
     </span>
   );

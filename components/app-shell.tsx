@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { BookOpen, Home, Library, MessageCircle, ShieldCheck, UploadCloud } from "lucide-react";
+import { BookOpen, CreditCard, Home, Library, MessageCircle, ShieldCheck, UploadCloud } from "lucide-react";
 
 const nav = [
   { href: "/dashboard", label: "Dashboard", icon: Home },
   { href: "/upload", label: "Upload", icon: UploadCloud },
   { href: "/library", label: "Library", icon: Library },
   { href: "/ask", label: "Ask Wisdom", icon: MessageCircle },
-  { href: "/security", label: "Security", icon: ShieldCheck }
+  { href: "/security", label: "Security", icon: ShieldCheck },
+  { href: "/pricing", label: "Pricing", icon: CreditCard }
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -22,7 +23,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="text-xs text-ink/55">Private wisdom library</span>
           </span>
         </Link>
-        <nav className="grid grid-cols-5 gap-2 lg:grid-cols-1">
+        <nav className="grid grid-cols-6 gap-2 lg:grid-cols-1">
           {nav.map((item) => (
             <Link
               key={item.href}

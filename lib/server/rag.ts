@@ -13,7 +13,7 @@ export async function answerFromDocument(input: {
 }) {
   const matches = await retrieveRelevantChunks(input.documentId, input.question, 7);
   const topScore = matches[0]?.score ?? 0;
-  const threshold = process.env.GEMINI_API_KEY ? 0.18 : 0.08;
+  const threshold = isBroadBookQuestion(input.question) ? 0.02 : process.env.GEMINI_API_KEY ? 0.12 : 0.05;
 
   const sources: SourceReference[] = matches.map(({ chunk, score }) => ({
     chunkId: chunk.id,
@@ -41,7 +41,11 @@ export async function answerFromDocument(input: {
   return {
     answer,
     sources,
-    confidence: topScore > 0.38 ? ("high" as const) : topScore > 0.2 ? ("medium" as const) : ("low" as const),
+    confidence: topScore > 0.32 ? ("high" as const) : topScore > 0.08 ? ("medium" as const) : ("low" as const),
     foundInBook
   };
+}
+
+function isBroadBookQuestion(question: string) {
+  return /\b(what|tell|summari[sz]e|overview|main|teach|says|about|explain)\b/i.test(question);
 }

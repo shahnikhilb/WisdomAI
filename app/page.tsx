@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, Globe2, Languages, Lock, Sparkles } from "lucide-react";
 import { SecondaryLink } from "@/components/button";
+import { PricingCard } from "@/components/pricing-card";
 
 const steps = ["Upload a wisdom text", "WisdomAI creates a private knowledge index", "Ask questions in any language", "Get detailed answers from the selected book only"];
 const values = ["Makes ancient knowledge accessible", "Supports multilingual learning", "Reduces dependency on difficult original language", "Preserves authenticity through source-grounded answers", "Helps young people explore ethics, purpose, non-violence, stress, decision-making, and life questions"];
@@ -13,7 +14,10 @@ export default function LandingPage() {
           <span className="grid h-10 w-10 place-items-center rounded-lg bg-ink text-white"><BookOpen size={20} /></span>
           WisdomAI
         </Link>
-        <Link href="/login" className="rounded-lg bg-ink px-4 py-2 text-sm font-bold text-white">Sign in</Link>
+        <div className="flex items-center gap-3">
+          <Link href="/pricing" className="hidden text-sm font-bold text-ink/70 hover:text-ink sm:inline">Pricing</Link>
+          <Link href="/login" className="rounded-lg bg-ink px-4 py-2 text-sm font-bold text-white">Sign in</Link>
+        </div>
       </nav>
 
       <section className="soft-grid relative px-6 pb-20 pt-12">
@@ -36,6 +40,7 @@ export default function LandingPage() {
                 Sign in with Google <ArrowRight size={18} />
               </Link>
               <SecondaryLink href="/dashboard">View Demo</SecondaryLink>
+              <SecondaryLink href="/pricing">See Pricing</SecondaryLink>
             </div>
           </div>
           <div className="glass rounded-xl p-5 shadow-glow">
@@ -88,6 +93,19 @@ export default function LandingPage() {
             <h2 className="text-3xl font-black">Trust and accuracy</h2>
             <p className="mt-4 text-lg leading-8 text-ink/70">Answers are grounded in uploaded documents, use no outside knowledge by default, and show references from the selected book. The core product rule is simple: if the selected text does not support the answer, WisdomAI refuses gracefully.</p>
           </div>
+        </div>
+      </section>
+
+      <section className="px-6 py-16">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1fr_0.85fr]">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-saffron">Pricing</p>
+            <h2 className="mt-3 text-4xl font-black">One calm plan for serious research</h2>
+            <p className="mt-4 max-w-2xl text-lg leading-8 text-ink/68">
+              WisdomAI starts at $5/month and covers research across up to 10 PDFs, with multilingual answers, citations, and the trust-layer protections built into the demo.
+            </p>
+          </div>
+          <PricingCard />
         </div>
       </section>
     </main>

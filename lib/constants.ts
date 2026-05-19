@@ -24,6 +24,7 @@ export const answerStyles = [
 export const statusLabels: Record<string, string> = {
   uploaded: "Uploaded",
   extracting: "Extracting text",
+  normalizing: "Detecting language and OCR",
   indexing: "Creating knowledge index",
   ready: "Ready to ask questions",
   failed: "Failed",

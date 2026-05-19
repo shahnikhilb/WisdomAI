@@ -10,10 +10,12 @@ WisdomAI is a hackathon-ready multilingual RAG app for uploading wisdom texts, i
 - Google login via NextAuth when credentials are configured
 - Demo mode when auth credentials are missing
 - PDF, TXT, Markdown, and DOCX upload flow
+- Gemini OCR/language normalization for multilingual PDFs when raw extraction is noisy
 - Document extraction, chunking, embedding, and retrieval services
 - Gemini generation and embedding adapters with local mock fallback
 - Strict selected-document-only answer behavior
 - Source references, confidence indicator, chat history, library, reprocess, and delete
+- Pricing page with a $5/month Starter Research plan covering up to 10 PDFs
 - Quarantine Mode for Poisoned Books with a Lobster Trap-inspired trust layer
 - Prompt injection, exfiltration, credential, and risky-command scan audit trail
 - Prisma schema for PostgreSQL metadata and future pgvector migration
@@ -36,10 +38,11 @@ cp .env.example .env.local
 
 ```bash
 NEXTAUTH_SECRET="a-long-random-secret"
-NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_URL="http://localhost:3001"
 GOOGLE_CLIENT_ID="..."
 GOOGLE_CLIENT_SECRET="..."
 GEMINI_API_KEY="..."
+GEMINI_OCR_MODEL="gemini-2.0-flash"
 DEMO_MODE="true"
 ```
 
@@ -49,7 +52,65 @@ DEMO_MODE="true"
 npm run dev
 ```
 
-5. Open [http://localhost:3000](http://localhost:3000).
+5. Open [http://localhost:3001](http://localhost:3001).
+
+## Deploying to Vercel
+
+WisdomAI is a Next.js app, so Vercel is the recommended cloud frontend host. For the split cloud deployment, deploy the backend to Google Cloud Run first, then point Vercel frontend API traffic to that Cloud Run URL.
+
+### 1. Deploy Backend to Google Cloud Run
+
+Install and authenticate the Google Cloud CLI, then run:
+
+```bash
+gcloud auth login
+gcloud config set project YOUR_GOOGLE_CLOUD_PROJECT_ID
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
+gcloud run deploy wisdomai-backend --source . --region us-central1 --allow-unauthenticated
+```
+
+Set Cloud Run environment variables:
+
+```bash
+NEXTAUTH_SECRET="a-long-random-secret"
+NEXTAUTH_URL="https://YOUR_CLOUD_RUN_URL"
+GOOGLE_CLIENT_ID="..."
+GOOGLE_CLIENT_SECRET="..."
+GEMINI_API_KEY="..."
+GEMINI_MODEL="gemini-2.0-flash"
+GEMINI_OCR_MODEL="gemini-2.0-flash"
+DEMO_MODE="true"
+```
+
+Copy the Cloud Run service URL, for example:
+
+```bash
+https://wisdomai-backend-xxxxx-uc.a.run.app
+```
+
+### 2. Deploy Frontend to Vercel
+
+1. Push this project to GitHub.
+2. Import the repo in Vercel.
+3. Set these environment variables in Vercel:
+
+```bash
+NEXTAUTH_SECRET="a-long-random-secret"
+NEXTAUTH_URL="https://your-vercel-domain.vercel.app"
+BACKEND_API_URL="https://YOUR_CLOUD_RUN_URL"
+GOOGLE_CLIENT_ID="..."
+GOOGLE_CLIENT_SECRET="..."
+GEMINI_API_KEY="..."
+GEMINI_MODEL="gemini-2.0-flash"
+GEMINI_OCR_MODEL="gemini-2.0-flash"
+DEMO_MODE="true"
+```
+
+4. Deploy with the default Next.js settings.
+
+When `BACKEND_API_URL` is set, Vercel rewrites `/api/*` requests to the Google Cloud Run backend. Locally, leave `BACKEND_API_URL` blank and the app continues to run frontend and backend together on `localhost:3001`.
+
+Note: the current MVP uses local JSON/file storage for uploads, chunks, and vectors. That is perfect for local demos, but Cloud Run and Vercel serverless storage are not durable by default. For production cloud upload/RAG, connect hosted PostgreSQL + pgvector and Google Cloud Storage.
 
 ## Demo Mode
 

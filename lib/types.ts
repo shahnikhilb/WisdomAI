@@ -1,4 +1,4 @@
-export type DocumentStatus = "uploaded" | "extracting" | "indexing" | "ready" | "failed" | "quarantined";
+export type DocumentStatus = "uploaded" | "extracting" | "normalizing" | "indexing" | "ready" | "failed" | "quarantined";
 
 export type WisdomDocument = {
   id: string;

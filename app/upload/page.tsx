@@ -31,7 +31,7 @@ export default function UploadPage() {
       response.ok
         ? data.document?.status === "quarantined"
           ? data.document.statusMessage || "Quarantined by WisdomAI Trust Layer."
-          : `Ready to ask questions. Indexed ${data.document?.chunkCount ?? 0} chunks.`
+          : `Ready to ask questions in any selected answer language. Indexed ${data.document?.chunkCount ?? 0} chunks.`
         : data.error || "Upload failed."
     );
   }
