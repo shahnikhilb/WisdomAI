@@ -7,6 +7,7 @@ import { AppShell } from "@/components/app-shell";
 import { DocumentStatusPill } from "@/components/document-status";
 import type { WisdomDocument } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
+import posthog from "posthog-js";
 
 export default function LibraryPage() {
   const [documents, setDocuments] = useState<WisdomDocument[]>([]);
@@ -25,11 +26,13 @@ export default function LibraryPage() {
   }, []);
 
   async function remove(id: string) {
+    posthog.capture("document_deleted", { document_id: id });
     await fetch(`/api/documents/${id}`, { method: "DELETE" });
     await load();
   }
 
   async function reprocess(id: string) {
+    posthog.capture("document_reprocessed", { document_id: id });
     await fetch(`/api/documents/${id}/reprocess`, { method: "POST" });
     await load();
   }
