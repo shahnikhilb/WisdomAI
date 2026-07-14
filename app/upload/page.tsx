@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/button";
 import { FileText, UploadCloud } from "lucide-react";
+import posthog from "posthog-js";
 
 const allowed = [".pdf", ".txt", ".md", ".docx"];
 
@@ -19,6 +20,11 @@ export default function UploadPage() {
     if (!file) return;
     setBusy(true);
     setStatus("Uploaded. Extracting text and creating knowledge index...");
+    posthog.capture("document_upload_submitted", {
+      file_type: file.type || "unknown",
+      file_size_kb: Math.round(file.size / 1024),
+      source_language: sourceLanguage,
+    });
     const form = new FormData();
     form.set("file", file);
     form.set("title", title || file.name.replace(/\.[^.]+$/, ""));

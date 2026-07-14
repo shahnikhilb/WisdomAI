@@ -7,6 +7,7 @@ import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/button";
 import { answerLanguages, answerStyles } from "@/lib/constants";
 import type { ChatMessage, SourceReference, WisdomDocument } from "@/lib/types";
+import posthog from "posthog-js";
 
 type AnswerState = {
   answer: string;
@@ -57,6 +58,11 @@ function AskPageInner() {
     if (!documentId || !question.trim()) return;
     setBusy(true);
     setResult(null);
+    posthog.capture("question_submitted", {
+      document_id: documentId,
+      answer_language: answerLanguage === "Custom" ? customLanguage || "English" : answerLanguage,
+      answer_style: answerStyle,
+    });
     const response = await fetch("/api/chat/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -143,7 +149,7 @@ function AnswerPanel({ result, displayLanguage, documentTitle }: { result: NonNu
         <span className="rounded-full bg-sage/12 px-3 py-1 text-xs font-black uppercase text-sage">Confidence: {result.confidence}</span>
         <span className="rounded-full bg-saffron/15 px-3 py-1 text-xs font-black uppercase text-ink">{displayLanguage}</span>
         {!result.foundInBook && <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-black uppercase text-red-700">Not found in selected book</span>}
-        <button onClick={() => navigator.clipboard.writeText(result.answer)} className="ml-auto inline-flex items-center gap-2 rounded-lg border border-ink/10 bg-white/75 px-3 py-2 text-sm font-bold"><Copy size={16} /> Copy</button>
+        <button onClick={() => { navigator.clipboard.writeText(result.answer); posthog.capture("answer_copied", { confidence: result.confidence, found_in_book: result.foundInBook }); }} className="ml-auto inline-flex items-center gap-2 rounded-lg border border-ink/10 bg-white/75 px-3 py-2 text-sm font-bold"><Copy size={16} /> Copy</button>
       </div>
       <div className="whitespace-pre-wrap text-lg leading-8 text-ink/82">{result.answer}</div>
       <h2 className="mt-6 text-lg font-black">Source references</h2>

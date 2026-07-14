@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createDocument, getDocumentById, saveUploadedFile } from "@/lib/server/storage";
 import { getCurrentUser } from "@/lib/server/session";
 import { ingestDocument } from "@/lib/server/ingestion";
+import { getPostHogClient } from "@/lib/posthog-server";
 
 const allowedTypes = new Set([
   "application/pdf",
@@ -38,5 +39,21 @@ export async function POST(request: Request) {
   });
 
   await ingestDocument(document.id, saved.fullPath, saved.mimeType);
-  return NextResponse.json({ document: (await getDocumentById(document.id)) ?? document });
+  const finalDocument = (await getDocumentById(document.id)) ?? document;
+
+  const posthog = getPostHogClient();
+  posthog.capture({
+    distinctId: user.id,
+    event: "document_uploaded",
+    properties: {
+      document_id: finalDocument.id,
+      document_status: finalDocument.status,
+      file_type: saved.mimeType,
+      source_language: String(form.get("sourceLanguage") || "Unknown"),
+      chunk_count: finalDocument.chunkCount ?? 0,
+    },
+  });
+  await posthog.flush();
+
+  return NextResponse.json({ document: finalDocument });
 }

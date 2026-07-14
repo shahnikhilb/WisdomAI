@@ -3,6 +3,7 @@ import { z } from "zod";
 import { answerFromDocument } from "@/lib/server/rag";
 import { getCurrentUser } from "@/lib/server/session";
 import { addMessage, getDocument } from "@/lib/server/storage";
+import { getPostHogClient } from "@/lib/posthog-server";
 
 const schema = z.object({
   documentId: z.string().min(1),
@@ -35,6 +36,21 @@ export async function POST(request: Request) {
     confidence: result.confidence,
     foundInBook: result.foundInBook
   });
+
+  const posthog = getPostHogClient();
+  posthog.capture({
+    distinctId: user.id,
+    event: "question_answered",
+    properties: {
+      document_id: input.documentId,
+      answer_language: input.answerLanguage,
+      answer_style: input.answerStyle,
+      confidence: result.confidence,
+      found_in_book: result.foundInBook,
+      source_count: result.sources.length,
+    },
+  });
+  await posthog.flush();
 
   return NextResponse.json(result);
 }
